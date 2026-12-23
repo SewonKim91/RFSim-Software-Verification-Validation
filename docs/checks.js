@@ -21,11 +21,26 @@
   }
 
   function fmt(n) {
-    if (n === null) return '비공개';
+    if (n === null) return '—';
     if (!n) return '0';
     n = Number(n.toPrecision(8));
     if (n < 0.001 || n >= 10000) return n.toExponential().replace('e+', 'e');
     return String(n);
+  }
+
+  // A band replaces the numeric ratio in public records. Never infer a point within it.
+  const lowerBound = new Map([
+    ['1% 미만', 0], ['1% 이상 10% 미만', 1],
+    ['10% 이상 50% 미만', 10], ['50% 이상 100% 이하', 50]
+  ]);
+
+  function ratioText(ratio) {
+    if (ratio === null) return '정확 일치';
+    return typeof ratio === 'string' ? ratio : fmt(ratio) + '%';
+  }
+
+  function sortValue(ratio) {
+    return typeof ratio === 'string' ? lowerBound.get(ratio) : (ratio ?? -1);
   }
 
   function rowFor(record) {
@@ -42,7 +57,7 @@
     row.append(info, cell('비교 수', points.toLocaleString('en-US')),
       cell('최대 절대 오차', fmt(peak)), cell('절대 허용값', fmt(absolute)),
       cell('상대 계수', fmt(relative)),
-      cell('한도 대비', ratio === null ? '정확 일치' : fmt(ratio) + '%', 'usage'),
+      cell('한도 대비', ratioText(ratio), 'usage'),
       cell('판정', status, 'pass'));
     return row;
   }
@@ -71,7 +86,7 @@
       return terms.every(term => key.includes(term));
     });
     if (order.value === 'ratio') {
-      results.sort((a, b) => (b[9] ?? -1) - (a[9] ?? -1));
+      results.sort((a, b) => sortValue(b[9]) - sortValue(a[9]));
     }
     page = 0;
     showPage();
