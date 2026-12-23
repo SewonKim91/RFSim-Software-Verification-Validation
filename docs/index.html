@@ -1,0 +1,151 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="description" content="RFSim 계산 엔진의 검증 결과입니다. 버전별 통과 현황, 이론식과 LTspice의 비교 오차, 물리 법칙 검사와 판정 기준을 제공합니다.">
+<title>RFSim 2026.12.23.1 · 계산 엔진 검증 결과</title><style>*{box-sizing:border-box}html{scroll-padding-top:16px}
+:root{--ink:#122945;--muted:#4e637b;--line:#d9e2ec;--blue:#1254c1;--green:#036b5a}
+body{margin:0;color:var(--ink);font:15px/1.65 "Segoe UI","Malgun Gothic",sans-serif;letter-spacing:-.025em;word-break:keep-all;font-variant-numeric:tabular-nums}
+.wrap{width:min(1100px,92%);margin:auto}header{border-bottom:1px solid var(--line)}
+header .wrap,nav,.brand,.meta,.secHead,footer .wrap{display:flex;align-items:center;gap:24px;justify-content:space-between}
+header .wrap{height:66px}.brand{gap:11px;font-size:21px;font-weight:750;letter-spacing:-.05em}
+.brand small{font-size:13px;letter-spacing:0;color:var(--muted);font-weight:500;border-left:1px solid var(--line);padding-left:14px}
+nav a{color:var(--ink);font-size:14px;text-decoration:none;font-weight:600}nav a:hover,a:focus-visible{color:var(--blue);text-decoration:underline}
+.hero{background:linear-gradient(110deg,#f1f6fc,#f9fbfe);border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns: .95fr 1.05fr;gap:5%;padding:40px 0;align-items:center}
+.meta{justify-content:flex-start;gap:10px;color:#455e79;font-size:13px;letter-spacing:0}
+.tag,.pass{color:var(--green);font-size:12px;font-weight:700;letter-spacing:.035em}.tag{border-radius:20px;background:#d9f4eb;padding:3px 11px}
+h1,h2,h3,p,figure{margin:0}h1{font-size:clamp(27px,3vw,40px);letter-spacing:-.06em;line-height:1.25;margin:18px 0 12px}
+p{color:var(--muted)}.stats{display:flex;gap:9%;margin-top:24px;padding-top:18px;border-top:1px solid #ccd9ea}
+.stats strong{display:block;font-size:30px;letter-spacing:-.04em;line-height:1.3}.stats small{font-size:13px;color:var(--muted)}
+figure{padding:16px 21px 14px;background:white;border-radius:12px;border:1px solid var(--line);box-shadow:0 5px 18px #12376007}
+figcaption{font-size:15px;font-weight:700}figcaption span{color:var(--muted);font-size:12px;font-weight:400}
+figure svg{display:block;width:100%;margin:6px 0}figure p{font-size:13px}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0}
+.legend b::before{content:"";display:inline-block;width:16px;height:3px;background:var(--blue);vertical-align:middle;margin-right:5px}
+.legend b:nth-child(2)::before{background:#8395ae}
+section{margin:36px auto}h2{font-size:22px;letter-spacing:-.045em}
+.secHead{margin-bottom:12px;gap:10px;flex-wrap:wrap}.secHead span{font-size:13px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:right}
+td,th{padding:9px 15px;border-bottom:1px solid var(--line)}thead,tfoot{background:#f2f6fb}thead{color:var(--muted);font-size:13px}
+th:first-child,td:first-child{text-align:left}td:first-child{font-weight:550}
+tfoot{font-weight:700}td:not(:first-child),th:not(:first-child){white-space:nowrap}
+.note{margin-top:11px;font-size:13px}.table{overflow-x:auto;border-top:2px solid var(--ink)}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{display:flex;align-items:center;gap:16px;cursor:pointer;padding:14px 10px;font-weight:650;list-style:none}
+summary::-webkit-details-marker{display:none}summary::after{content:"+";font:20px/1 "Segoe UI";color:var(--blue);margin-left:auto}
+details[open] summary::after{content:"−"}summary:hover,details[open] summary{background:#f5f8fc}
+code{color:var(--blue);font:600 13px Consolas,monospace;white-space:nowrap}
+.detail{padding:12px 12px 17px;max-width:980px}.detail p+p{margin-top:5px}.detail b{color:var(--ink)}
+.scope{background:#f3f7fb;padding:23px 26px;border-left:3px solid var(--blue);font-size:14px}.scope p{margin-top:8px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:12px;padding:20px 0 30px}
+@media(max-width:870px){.grid{grid-template-columns:1fr;gap:24px;padding:27px 0}.brand small{display:none}.stats{gap:0;justify-content:space-between}figure{max-width:600px}td,th{padding:8px;font-size:13px}}
+@media(max-width:530px){nav{gap:12px}nav a{font-size:12px}.brand{font-size:18px;gap:6px}.brand svg{width:24px}
+header .wrap{height:56px;gap:6px}.stats strong{font-size:23px}.stats small, .meta{font-size:12px}.meta{gap:6px}
+figure{padding:13px 12px}figcaption span{display:block}.legend{gap:9px}summary{gap:9px;font-size:14px;padding:12px 4px}.scope{padding:16px}
+td,th{font-size:12px;padding:7px 3px}td:first-child{word-break:normal}h2{font-size:20px}footer .wrap{display:block}}
+a:focus-visible,summary:focus-visible{outline:3px solid #1964c9;outline-offset:3px}
+nav .report{display:inline-flex;align-items:center;gap:6px;color:var(--blue);border:1px solid #b4c9ea;border-radius:7px;padding:5px 12px}
+.report:hover{background:#edf4ff}
+.methods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.methods article{padding:14px 5px 0;border-top:2px solid #9bb8de}
+.methods h3{font-size:16px;margin-bottom:5px}
+.methods p,.history p{font-size:14px}
+h3 span{color:var(--blue);font-size:14px;margin-left:8px;font-weight:600}
+.history article{border-top:1px solid var(--line);padding:13px 5px;display:grid;grid-template-columns:135px 110px 1fr;align-items:baseline;gap:12px}
+.history h3{font-size:16px}.history a{color:var(--blue);font-weight:600;font-size:14px}
+.miss{color:#9d420d;font-size:13px;font-weight:700}
+.scope b{color:var(--ink)}.printonly{display:none}
+@media screen and (max-width:870px){.methods{grid-template-columns:1fr;gap:13px}.methods article{padding-top:8px}.history article{grid-template-columns:110px 1fr;gap:4px 12px}.history p{grid-column:1/-1}}
+@media screen and (max-width:690px){header .wrap{height:auto;display:block;padding:12px 0 10px}.brand{justify-content:flex-start}.brand small{display:block;font-size:11px;padding-left:8px}nav{margin-top:9px;gap:4px;flex-wrap:wrap}nav .report{padding:3px 8px}nav .report svg{display:none}.grid{padding:25px 0}.meta{flex-wrap:wrap}}
+@media screen and (max-width:360px){.brand small{font-size:10px}nav a{font-size:11px}.stats strong{font-size:20px}.stats small{font-size:11px}nav .report{padding:2px 4px}}
+@page{size:A4;margin:14mm 14mm 17mm;@bottom-left{content:"RFSim   /   2026.12.23.1                                         Verification Report";font:9pt "Segoe UI";color:#516581}@bottom-right{content:counter(page) "  /  " counter(pages);font:9pt "Segoe UI";color:#516581}}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+nav,.history a,.webonly,summary::after{display:none}.printonly{display:block}
+.wrap{width:100%}header .wrap{height:12mm}.brand small{display:block}
+body{font-size:9.7pt;line-height:1.55}h1{font-size:19pt;line-height:1.3;margin:10px 0}h2{font-size:14pt}
+.meta{font-size:9pt;gap:6px}.hero{background:white}.grid{grid-template-columns:1fr 1.08fr;gap:3%;padding:19px 0}
+figure{padding:11px;box-shadow:none}figure p,figcaption span,.legend{font-size:8.5pt}figcaption{font-size:10pt}figcaption span{display:block}
+figure svg{margin:4px 0}.stats{margin-top:13px;padding-top:10px;gap:6%;justify-content:space-between}
+.stats strong{font-size:16pt}.stats small{font-size:9pt}
+section{margin:20px 0}.secHead{margin-bottom:8px}.secHead span{font-size:9pt}
+td,th{font-size:9.7pt;padding:6px 9px}.table{overflow:visible}
+.note{font-size:9pt;margin-top:9px}.methods{gap:16px}.methods h3,.history h3{font-size:10pt}
+.methods p,.history p,h3 span{font-size:9.1pt}.methods article{padding:9px 2px 0}
+#cases{break-before:page;margin-top:0}details,figure,.scope,table,article{break-inside:avoid}
+details::details-content{content-visibility:visible}details>.detail{display:block}
+summary,details[open] summary{font-size:10pt;padding:5px 9px;background:#f2f6fb}
+.detail{padding:5px 8px 7px;font-size:9.4pt;line-height:1.47}.detail p+p{margin-top:3px}
+.scope{padding:12px 17px;font-size:9.4pt}.scope p{margin-top:5px}
+.history article{padding:7px 3px;grid-template-columns:98px 82px 1fr;gap:7px}
+.history{margin:12px 0 8px;break-inside:avoid}#cases{margin-bottom:12px}.scope{margin:10px 0}.detail p+p{margin-top:2px}.scope p{margin-top:3px}footer{font-size:8.5pt;padding:7px 0 0}
+}</style></head>
+<body><header><div class="wrap"><div class="brand"><svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12499f"/><path d="M4 16H7C10 16 10 7 13 7S17 25 20 25 23 16 26 16H28" fill="none" stroke="white" stroke-width="2.1" stroke-linecap="round"/></svg>RFSim <small>Software Verification &amp; Validation</small></div><nav aria-label="문서 목차"><a href="#coverage">검증 결과</a><a href="#cases">대표 사례</a><a href="#scope">판정 기준</a><a href="#history">버전 이력</a><a class="report" href="output/pdf/RFSim-Verification-2026.12.23.1.pdf" aria-label="2026.12.23.1 검증 보고서 PDF 열기"><svg width="15" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.45" aria-hidden="true"><path d="M3 1.5h6L13 5v9.5H3z M9 2v3.5h4 M5 8.5h6M5 11h5"/></svg>보고서 PDF</a></nav></div></header>
+<main><div class="hero"><div class="wrap grid">
+<div><div class="meta"><span class="tag">✓ PASS</span> 2026.12.23.1 &nbsp; / &nbsp; 검증 규격 2</div><h1>RFSim 계산 엔진 검증</h1>
+<p>79개 시험 사례가 모두 허용 오차 기준을 충족했습니다. 독립적으로 구한 이론값과 LTspice 결과를 기준으로 RFSim의 계산값을 비교하고, 전력 보존 등 물리 법칙을 확인했습니다.</p>
+<div class="stats"><div><strong>79 / 79</strong><small>사례 통과</small></div><div><strong>1,326</strong><small>세부 검사 통과</small></div><div><strong>374,241</strong><small>비교 데이터 수</small></div></div></div>
+<figure><figcaption>고임피던스 부하의 차트 오차 &nbsp;<span>EXT-07 · ppm · 로그 축</span></figcaption><div class="legend"><b>2026.12.23.1</b><b>2026.12.22.6</b></div><svg viewBox="0 0 472 217" role="img" aria-label="고임피던스 차트 저항의 상대 오차. 저항값과 오차 모두 로그 축. 최대 오차가 999 ppm에서 0.0004864 ppm으로 감소했습니다.">
+<g fill="#556b80" font-size="12" text-anchor="end"><path d="M52 14H442" stroke="#d6e1ec" /><text x="42" y="18">10³</text><path d="M52 56H442" stroke="#a86722" stroke-dasharray="4,4"/><text x="42" y="60">1</text><path d="M52 98H442" stroke="#d6e1ec" /><text x="42" y="102">10⁻³</text><path d="M52 140H442" stroke="#d6e1ec" /><text x="42" y="144">10⁻⁶</text><path d="M52 182H442" stroke="#d6e1ec" /><text x="42" y="186">10⁻⁹</text></g><g fill="#4e637b" text-anchor="middle" font-size="12"><text x="52" y="208">1 kΩ</text><text x="117" y="208">10 kΩ</text><text x="182" y="208">100 kΩ</text><text x="247" y="208">1 MΩ</text><text x="312" y="208">10 MΩ</text><text x="377" y="208">100 MΩ</text><text x="442" y="208">1 GΩ</text></g>
+<text font-size="12" fill="#99511d" x="50" y="49">상대 허용 기준 1 ppm</text>
+<polyline fill="none" stroke="#8395ae" stroke-width="2.5" points="52,98 117,84 182,70 247,56 312,42 377,28 442,14.01"/>
+<circle cx="52" cy="98" r="4.1" stroke="#fff" stroke-width="1.5" fill="#8395ae"><title>1 kΩ · 0.0010000 ppm</title></circle>
+<circle cx="117" cy="84" r="4.1" stroke="#fff" stroke-width="1.5" fill="#8395ae"><title>10 kΩ · 0.010000 ppm</title></circle>
+<circle cx="182" cy="70" r="4.1" stroke="#fff" stroke-width="1.5" fill="#8395ae"><title>100 kΩ · 0.10000 ppm</title></circle>
+<circle cx="247" cy="56" r="4.1" stroke="#fff" stroke-width="1.5" fill="#8395ae"><title>1 MΩ · 1.0000 ppm</title></circle>
+<circle cx="312" cy="42" r="4.1" stroke="#fff" stroke-width="1.5" fill="#8395ae"><title>10 MΩ · 9.9999 ppm</title></circle>
+<circle cx="377" cy="28" r="4.1" stroke="#fff" stroke-width="1.5" fill="#8395ae"><title>100 MΩ · 99.990 ppm</title></circle>
+<circle cx="442" cy="14.01" r="4.1" stroke="#fff" stroke-width="1.5" fill="#8395ae"><title>1 GΩ · 999.00 ppm</title></circle><polyline fill="none" stroke="#1254c1" stroke-width="2.5" points="52,180.64 117,172.79 182,149.45 247,143.74 312,132.66 377,112.31 442,102.38"/>
+<circle cx="52" cy="180.64" r="4.1" stroke="#fff" stroke-width="1.5" fill="#1254c1"><title>1 kΩ · 1.2506e-9 ppm</title></circle>
+<circle cx="117" cy="172.79" r="4.1" stroke="#fff" stroke-width="1.5" fill="#1254c1"><title>10 kΩ · 4.5475e-9 ppm</title></circle>
+<circle cx="182" cy="149.45" r="4.1" stroke="#fff" stroke-width="1.5" fill="#1254c1"><title>100 kΩ · 2.1144e-7 ppm</title></circle>
+<circle cx="247" cy="143.74" r="4.1" stroke="#fff" stroke-width="1.5" fill="#1254c1"><title>1 MΩ · 5.4098e-7 ppm</title></circle>
+<circle cx="312" cy="132.66" r="4.1" stroke="#fff" stroke-width="1.5" fill="#1254c1"><title>10 MΩ · 0.0000033420 ppm</title></circle>
+<circle cx="377" cy="112.31" r="4.1" stroke="#fff" stroke-width="1.5" fill="#1254c1"><title>100 MΩ · 0.000095078 ppm</title></circle>
+<circle cx="442" cy="102.38" r="4.1" stroke="#fff" stroke-width="1.5" fill="#1254c1"><title>1 GΩ · 0.00048639 ppm</title></circle></svg><p>1 GΩ의 상대 오차는 999 ppm에서 0.000486 ppm으로 줄었습니다. 13.56 MHz와 60 MHz 중 더 큰 오차를 표시했습니다.</p></figure>
+</div></div>
+<div class="wrap"><section id="coverage"><div class="secHead"><h2>기능별 검증 결과</h2><span>사례 수는 시험 단위이고, 검증 방법별 수치는 검사 건수입니다.</span></div>
+<div class="table"><table aria-label="시험군별 사례 수와 검증 방법별 검사 수"><thead><tr><th>시험군</th><th>사례</th><th>이론식</th><th>LTspice</th><th>물리 법칙</th><th>판정</th></tr></thead><tbody><tr><td>Simulation</td><td>24</td><td>97</td><td>56</td><td>44</td><td class="pass">PASS</td></tr>
+<tr><td>Peak V/I · 정상상태 Scope</td><td>20</td><td>269</td><td>255</td><td>123</td><td class="pass">PASS</td></tr>
+<tr><td>과도상태 Scope · FFT</td><td>12</td><td>49</td><td>41</td><td>34</td><td class="pass">PASS</td></tr>
+<tr><td>응용 회로 · Auto Match</td><td>8</td><td>32</td><td>19</td><td>15</td><td class="pass">PASS</td></tr>
+<tr><td>극한 조건</td><td>7</td><td>25</td><td>19</td><td>18</td><td class="pass">PASS</td></tr>
+<tr><td>복합 회로</td><td>6</td><td>90</td><td>90</td><td>24</td><td class="pass">PASS</td></tr>
+<tr><td>자동 조합 · 무작위</td><td>2</td><td>16</td><td>4</td><td>6</td><td class="pass">PASS</td></tr></tbody><tfoot><tr><td>전체</td><td>79</td><td>578</td><td>484</td><td>264</td><td class="pass">PASS</td></tr></tfoot></table></div>
+<p class="note">자동 조합 6,561개와 고정 시드 무작위 4,096개를 두 사례로 집계했습니다. 이론식과 물리 법칙은 10,657개 조건 전체를 검사했고, LTspice는 이 중 6개 조건을 표본으로 대조했습니다. 한 검사에서 여러 조건과 비교값을 평가할 수 있습니다.</p></section>
+<section id="methods">
+<div class="secHead"><h2>검증 방법</h2><span>각 수치는 해당 방법으로 통과한 검사 건수입니다.</span></div>
+<div class="methods">
+<article><h3>독립 이론식 <span>578건</span></h3><p>회로 방정식과 시간 응답 해를 별도로 계산했습니다. 주파수 스펙트럼은 직접 계산한 이산 푸리에 변환(DFT)과 비교했습니다.</p></article>
+<article><h3>LTspice <span>484건</span></h3><p>같은 소자값과 전원·부하 조건에서 AC 해석의 복소 전압·전류와 과도해석의 시간별 파형을 대조했습니다.</p></article>
+<article><h3>물리 법칙 <span>264건</span></h3><p>키르히호프의 전류·전압 법칙, 전력 수지, 저장 에너지와 파형의 연속성 등 각 회로에 적용되는 조건을 검사했습니다.</p></article>
+</div></section>
+<section id="cases"><div class="secHead"><h2>대표 사례와 오차</h2><span class="webonly">항목을 열면 시험 조건과 비교 기준을 볼 수 있습니다.</span></div>
+
+<details open><summary><code>EXT-07</code>고임피던스 부하의 차트 표시 정확도</summary>
+<div class="detail">
+<p>50 Ω 포트에 저항 7개(1 kΩ~1 GΩ)를 하나씩 연결했습니다. 반사계수 Γ로 구한 Z = 50(1 + Γ)/(1 − Γ) Ω을 이론값과 비교했습니다.</p>
+<p><b>1 GΩ에서 최대 절대 오차는 0.4864 Ω</b>으로, 허용 한도인 약 1,000 Ω보다 작았습니다.</p></div></details>
+
+<details><summary><code>SIM-20</code>접지 경로가 없는 직렬 인덕터의 반사계수</summary>
+<div class="detail"><p>두 50 Ω 포트 사이에 100 nH 인덕터를 연결하고 1~100 MHz를 1 MHz 간격으로 검사했습니다. 직렬 임피던스 Z = j2πfL에 대한 이론값은 S₁₁ = Z/(100 Ω + Z)입니다.</p>
+<p><b>S₁₁ 최대 절대 오차</b>는 이론식 대비 2.16 × 10⁻¹⁵, LTspice 대비 2.83 × 10⁻¹¹이었습니다. 두 검사 모두 허용 한도는 10⁻⁶입니다.</p></div></details>
+
+<details><summary><code>PWR-01</code>50 Ω 정합 부하에서의 전압 피크와 실효 전류</summary>
+<div class="detail"><p>13.56 MHz, 전진 전력 1 W, 출력 저항 50 Ω에서 50 Ω 부하를 연결했습니다. 이론상 Vpeak = √(2PR) = 10 V, Irms = √(P/R) ≈ 0.141421 A입니다.</p>
+<p><b>전압 피크의 최대 오차는 1.78 × 10⁻¹⁵ V</b>였고 실효 전류는 이론값과 일치했습니다.</p></div></details>
+
+<details><summary><code>SCP-06</code>펄스 종료 후 RLC 회로에 남는 진동</summary>
+<div class="detail"><p>13.56 MHz 신호에 125 kHz, 듀티 50% 펄스를 적용했습니다. 5 µs 구간의 커패시터 전압을 1 ns 간격으로 비교했습니다.</p>
+<p><b>이론식 대비 최대 전압 오차</b>는 5,001점에서 4.79 × 10⁻¹² V로 한도 1.13 × 10⁻⁷ V 이내였습니다. <b>LTspice 대비 최대 전압 오차</b>는 0.1024 mV로 한도 33.92 mV 이내였습니다. LTspice가 저장하지 않은 시작점(t = 0)을 제외한 5,000점을 비교했습니다.</p></div></details>
+
+<details><summary><code>EXT-06</code>반사계수가 0에 가까울 때 상대 오차를 읽는 방법</summary>
+<div class="detail"><p>50 Ω 포트 사이에 1 µΩ 저항을 넣으면 이론상 S₁₁은 약 10⁻⁸입니다. RFSim과 LTspice의 최대 차이 2.20 × 10⁻⁹는 절대 한도 10⁻⁶ 이내이지만, 이론값의 약 22%입니다.</p>
+<p>이 회로에서 LTspice 전압으로 (구동단 전압 − 수신단 전압) / (2 × 입사 전압)을 구해 보니 양방향 최대 차이는 1.67 × 10⁻¹⁶이었습니다. <b>이 추가 비교는 판정에 사용하지 않았습니다.</b></p></div></details></section>
+<section class="scope" id="scope"><h2>판정 기준과 적용 범위</h2>
+<p><b>수치 검사</b>　각 비교점에서 |RFSim 값 − 기준값| ≤ 절대 허용 오차 + 상대 허용 오차 × |기준값|을 적용합니다. 물리 법칙의 경우 잔차나 한도 초과분을 검사합니다. 허용값은 RFSim의 검증 규격에서 항목별로 정했습니다.</p>
+<p><b>부동 노드 경고</b>　경고 8건이 발생한 회로 5개를 별도 평가했습니다. 해당 노드와 접지 사이에 1 TΩ을 추가한 대조 회로에서 신호 변화가 원래 허용 오차의 10% 이내였습니다.</p>
+<p><b>적용 범위</b>　2026년 12월 23일에 시험한 버전과 회로 조건에 대한 수치 검증 결과입니다. 장비 모델의 적합성과 사용자 화면 전체의 동작은 별도 평가 대상입니다. 통과 판정은 외부 인증이나 사내 사용 승인을 의미하지 않습니다.</p></section>
+<section class="history" id="history">
+<div class="secHead"><h2>버전별 검증 이력</h2><a href="output/pdf/RFSim-Verification-2026.12.23.1.pdf" download>검증 보고서 PDF 다운로드 ↓</a></div>
+<article><h3>2026.12.23.1</h3><span class="pass">79 / 79 통과</span><p>극한 임피던스에서 정밀도를 개선해 같은 규격 2로 1,326개 검사를 모두 통과했습니다.</p></article>
+<article><h3>2026.12.22.6</h3><span class="miss">78 / 79 통과</span><p>1,324개 검사를 통과했습니다. EXT-07의 10 MΩ 이상 6개 지점에서 이론식과 LTspice 비교가 모두 허용 오차를 넘었습니다.</p></article>
+</section>
+</div></main>
+<footer><div class="wrap"><span>RFSim · 2026.12.23.1 &nbsp; / &nbsp; 검증 결과 요약</span><span>Windows x64 · LTspice 26.2.1 · Node.js 24.13.1 · Python 3.8.10</span></div></footer></body></html>
